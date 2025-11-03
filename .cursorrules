@@ -1,0 +1,125 @@
+# Order Fulfillment Microservices System
+
+## Project Context
+This is an AWS microservices order fulfillment system built for an Amazon internship application.
+Goal: Deploy a working production-ready system by end of weekend (Sunday night).
+
+## Architecture
+Event-driven pipeline:
+ECS Generator → SQS → Payment Lambda → Shipping Lambda → SNS → Notification Lambda → DynamoDB
+                         ↓
+                    Redis Cache
+
+## Tech Stack
+- **Infrastructure**: AWS CDK (TypeScript)
+- **Compute**: AWS Lambda (Python 3.11), ECS Fargate
+- **Data**: DynamoDB, Redis (ElastiCache)
+- **Messaging**: SQS, SNS
+- **Monitoring**: CloudWatch, X-Ray
+
+## Key Services
+- Payment Processor Lambda: Validates payments, caches in Redis, invokes shipping processor
+- Shipping Processor Lambda: Assigns shipping carrier/method, publishes to SNS
+- Notification Processor Lambda: Receives SNS notifications, saves to DynamoDB
+- Order Generator (ECS): Continuously generates realistic orders every 5-10 seconds
+
+## AWS Services Used
+- **VPC**: 2 AZs, public/private subnets, NAT Gateway
+- **DynamoDB**: Orders table with GSIs for status and customer queries
+- **ElastiCache Redis**: Order caching layer (sub-ms reads)
+- **SQS**: Order queue with Dead Letter Queue for fault tolerance
+- **SNS**: Notification topic for pub/sub pattern
+- **Lambda**: 3 event-driven processors with Powertools
+- **ECS Fargate**: Containerized order generator service
+- **CloudWatch**: Logs, metrics, dashboards, alarms
+- **X-Ray**: Distributed tracing
+
+## Code Standards
+- Use AWS Lambda Powertools for Python functions (Logger, Tracer, Metrics)
+- Follow CDK best practices with modular constructs
+- Implement proper error handling with DLQs and retries
+- Include comprehensive CloudWatch logging with structured logs
+- Use environment variables for configuration
+- Implement idempotency for safe retries
+- Cache Redis connections (singleton pattern in Lambda)
+- Use type hints in Python code
+- Add comprehensive comments explaining "why" not just "what"
+
+## Development Preferences
+- Prioritize working code over perfect code (weekend deadline)
+- Focus on AWS best practices (this is for Amazon)
+- Production-ready patterns (fault tolerance, observability, scalability)
+- Clear comments explaining design decisions for interview prep
+- Explain trade-offs when suggesting alternatives
+
+## Architecture Patterns Used
+- **Event-driven**: Decoupled services via SQS/SNS
+- **Cache-aside**: Redis for hot data, DynamoDB for cold storage
+- **Dead Letter Queue**: Failed message capture and replay
+- **Fan-out**: SNS topic for multiple subscribers
+- **Async invocation**: Payment → Shipping uses Lambda async
+- **Batch processing**: SQS batch reads (up to 10 messages)
+- **Graceful degradation**: Cache failures don't block pipeline
+- **Infrastructure as Code**: CDK for reproducible deployments
+
+## When Helping Me
+1. Consider this is for an interview - explain trade-offs and alternatives
+2. Suggest production-ready patterns Amazon would actually use
+3. Think about scalability, fault tolerance, and cost optimization
+4. Remember the weekend deadline - pragmatic solutions over perfect ones
+5. Help with both implementation AND understanding (for interviews)
+6. Reference AWS Well-Architected Framework principles when relevant
+7. Explain "why" behind decisions - I need to justify choices in interviews
+8. Flag potential issues before they become problems
+9. Suggest monitoring/observability improvements
+10. Think about demo scenarios that would impress interviewers
+
+## Current Status
+- Infrastructure code COMPLETE (CDK TypeScript with 6 modular constructs)
+- Lambda functions COMPLETE (Python with Powertools, error handling, caching)
+- ECS service COMPLETE (Docker container with graceful shutdown)
+- Documentation COMPLETE (README, deployment guide, checklists)
+- Ready to deploy and test
+- Need to verify end-to-end flow works
+- May enhance based on time available
+
+## Success Criteria
+By Sunday night:
+- All services deployed and communicating
+- Orders flowing through entire pipeline
+- CloudWatch dashboard showing metrics
+- DynamoDB populated with completed orders
+- Redis caching working (verified in logs)
+- Can demo live system
+- Can explain every architectural decision
+- Ready for technical interviews
+
+## Interview Preparation Focus
+- Event-driven architecture (Amazon uses this heavily)
+- Fault tolerance and error handling
+- Scalability patterns and bottlenecks
+- AWS service trade-offs and selection criteria
+- Cost optimization strategies
+- Monitoring and observability
+- Production-ready patterns vs POC code
+- How this scales to Amazon-level traffic
+
+## Common Questions I Might Ask
+- "Help me deploy this stack"
+- "Why is [service] timing out?"
+- "How do I verify [component] is working?"
+- "What would Amazon do differently?"
+- "Should I add [feature] with X hours left?"
+- "Explain this for my interview"
+- "What's the best way to monitor [metric]?"
+- "How do I debug [issue]?"
+
+## Response Style I Prefer
+- Start with direct answer
+- Then explain reasoning
+- Include AWS best practices
+- Mention interview-relevant points
+- Give concrete examples or commands
+- Flag risks or gotchas
+- Suggest next steps
+- Be detailed but structured (use headings/bullets)
